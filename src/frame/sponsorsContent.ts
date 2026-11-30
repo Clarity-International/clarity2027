@@ -175,11 +175,13 @@ export const SPONSORS: Record<Locale, SponsorCopy> = { en, fr };
 
 // Confirmed sponsors, by tier id, in display order. Logos appear above the remaining "Your logo" slots.
 // Logo files live in public/assets/sponsors/ (SVG or PNG, transparent background, no frame).
-export type Sponsor = { name: string; url: string; logo?: string };
+// url = English page; urlFr = French page, used on the French site when the sponsor has one.
+export type Sponsor = { name: string; url: string; urlFr?: string; logo?: string };
 export const CONFIRMED: Record<string, Sponsor[]> = {
   silver: [
     { name: "J. Clement Communications", url: "https://www.jclementcommunications.com/", logo: "./assets/sponsors/j-clement-communications.svg" },
-    { name: "Éducaloi", url: "https://educaloi.qc.ca/", logo: "./assets/sponsors/educaloi.svg" },
-    { name: "En Clair", url: "https://enclair.ca/", logo: "./assets/sponsors/en-clair.png" },
+    { name: "Éducaloi", url: "https://educaloi.qc.ca/en/", urlFr: "https://educaloi.qc.ca/", logo: "./assets/sponsors/educaloi.svg" },
+    { name: "En Clair", url: "https://enclair.ca/en", urlFr: "https://enclair.ca/", logo: "./assets/sponsors/en-clair.png" },
+    { name: "The Plain English Practice", url: "https://www.plainenglishpractice.co.uk/", logo: "./assets/sponsors/plain-english-practice.svg" },
   ],
 };
