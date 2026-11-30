@@ -174,10 +174,10 @@ function SponsorLogoImg({ path, name, h }: { path: string; name: string; h: stri
   return <img src={url} alt={name} className={`w-auto max-w-full object-contain ${h}`} />;
 }
 
-function SponsorMark({ s, newTab, h }: { s: Sponsor; newTab: string; h: string }) {
+function SponsorMark({ s, newTab, h, lang }: { s: Sponsor; newTab: string; h: string; lang: Locale }) {
   return (
     <li className="flex items-center">
-      <Ext href={s.url} label={newTab} className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80">
+      <Ext href={lang === "fr" && s.urlFr ? s.urlFr : s.url} label={newTab} className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80">
         {s.logo ? <SponsorLogoImg path={s.logo} name={s.name} h={h} /> : <span className={`flex items-center font-serif text-sm font-semibold text-primary ${h}`}>{s.name}</span>}
       </Ext>
     </li>
@@ -242,7 +242,7 @@ function TierLadder({ tiers, levelWord, logoWord, sizeNames }: { tiers: Tier[]; 
   );
 }
 
-function SponsorWall({ tiers, slotLabel, newTab, compact = false }: { tiers: Tier[]; slotLabel: string; newTab: string; compact?: boolean }) {
+function SponsorWall({ tiers, slotLabel, newTab, lang, compact = false }: { tiers: Tier[]; slotLabel: string; newTab: string; lang: Locale; compact?: boolean }) {
   const min = { xl: "100%", lg: "100%", md: "200px", sm: "140px" };
   return (
     <div className="space-y-8">
@@ -254,7 +254,7 @@ function SponsorWall({ tiers, slotLabel, newTab, compact = false }: { tiers: Tie
           </div>
           {(CONFIRMED[t.id]?.length ?? 0) > 0 && (
             <ul className="mt-5 flex flex-wrap items-center gap-x-12 gap-y-6" aria-label={t.name}>
-              {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={newTab} h={{ xl: "h-28", lg: "h-20", md: "h-16", sm: "h-12" }[t.size]} />)}
+              {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={newTab} lang={lang} h={{ xl: "h-28", lg: "h-20", md: "h-16", sm: "h-12" }[t.size]} />)}
             </ul>
           )}
           {t.slots > (CONFIRMED[t.id]?.length ?? 0) && (
@@ -1153,7 +1153,7 @@ export default function App() {
         <div className="mt-8">
           <H2>{sp.wallTitle}</H2>
           <p className="mt-3 text-base text-muted-foreground">{sp.wallIntro}</p>
-          <div className="mt-8"><SponsorWall tiers={sp.tiers} slotLabel={sp.slot} newTab={c.meta.opensNew} /></div>
+          <div className="mt-8"><SponsorWall tiers={sp.tiers} slotLabel={sp.slot} newTab={c.meta.opensNew} lang={lang} /></div>
           <a href={`mailto:${LINKS.sponsor}?subject=${encodeURIComponent(sp.subject)}`} className="c27-cta mt-10 inline-flex min-h-12 items-center gap-3 rounded-md bg-secondary px-7 py-3 text-sm font-bold uppercase tracking-widest text-secondary-foreground underline-offset-4 transition-colors hover:underline"><Mail size={16} aria-hidden="true" />{sp.wallCta}</a>
         </div>
       </Section>
@@ -1419,7 +1419,7 @@ export default function App() {
                         <div className="min-w-0 flex-1 space-y-3">
                         {(CONFIRMED[t.id]?.length ?? 0) > 0 && (
                           <ul className="flex flex-wrap items-center gap-x-10 gap-y-4" aria-label={t.name}>
-                            {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={c.meta.opensNew} h={{ xl: "h-14", lg: "h-12", md: "h-10", sm: "h-9" }[t.size]} />)}
+                            {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={c.meta.opensNew} lang={lang} h={{ xl: "h-14", lg: "h-12", md: "h-10", sm: "h-9" }[t.size]} />)}
                           </ul>
                         )}
                         {t.slots > (CONFIRMED[t.id]?.length ?? 0) && (
