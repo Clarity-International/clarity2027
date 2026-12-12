@@ -180,8 +180,9 @@ export type Sponsor = { name: string; url: string; urlFr?: string; logo?: string
 export const CONFIRMED: Record<string, Sponsor[]> = {
   silver: [
     { name: "J. Clement Communications", url: "https://www.jclementcommunications.com/", logo: "./assets/sponsors/j-clement-communications.svg" },
-    { name: "Éducaloi", url: "https://educaloi.qc.ca/en/", urlFr: "https://educaloi.qc.ca/", logo: "./assets/sponsors/educaloi.svg" },
+    { name: "Éducaloi", url: "https://educaloi.qc.ca/en/", urlFr: "https://educaloi.qc.ca/", logo: "./assets/sponsors/educaloi-official.png" },
     { name: "En Clair", url: "https://enclair.ca/en", urlFr: "https://enclair.ca/", logo: "./assets/sponsors/en-clair.png" },
     { name: "The Plain English Practice", url: "https://www.plainenglishpractice.co.uk/", logo: "./assets/sponsors/plain-english-practice.svg" },
+    { name: "International Institute for Information Design (IIID)", url: "https://www.iiid.net/", logo: "./assets/sponsors/iiid.png" },
   ],
 };

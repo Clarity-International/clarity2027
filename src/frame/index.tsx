@@ -19,6 +19,7 @@ import {
   Ticket,
   X,
   Linkedin,
+  ExternalLink,
 } from "lucide-react";
 import { FrameRoot } from "@dust/frame";
 import { useFile, triggerUserFileDownload } from "@dust/react-hooks";
@@ -174,10 +175,12 @@ function SponsorLogoImg({ path, name, h }: { path: string; name: string; h: stri
   return <img src={url} alt={name} className={`w-auto max-w-full object-contain ${h}`} />;
 }
 
-function SponsorMark({ s, newTab, h, lang }: { s: Sponsor; newTab: string; h: string; lang: Locale }) {
+// Each confirmed logo sits centered in a grid cell of the same width and height as the "Your logo" slots
+// below it (same columns, same gap), so logos line up on one grid whatever their shape.
+function SponsorMark({ s, newTab, h, cell, lang }: { s: Sponsor; newTab: string; h: string; cell: string; lang: Locale }) {
   return (
-    <li className="flex items-center">
-      <Ext href={lang === "fr" && s.urlFr ? s.urlFr : s.url} label={newTab} className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80">
+    <li className={`flex min-w-0 items-center justify-center px-2 ${cell}`}>
+      <Ext href={lang === "fr" && s.urlFr ? s.urlFr : s.url} label={newTab} className="flex h-full w-full min-w-0 items-center justify-center rounded-sm transition-opacity hover:opacity-80">
         {s.logo ? <SponsorLogoImg path={s.logo} name={s.name} h={h} /> : <span className={`flex items-center font-serif text-sm font-semibold text-primary ${h}`}>{s.name}</span>}
       </Ext>
     </li>
@@ -192,19 +195,21 @@ function Portrait({ src, initials, alt, className, objectPosition = "50% 22%" }:
   return <img src={src} alt={alt} onError={() => setFailed(true)} className={`object-cover ${className}`} style={{ objectPosition }} loading="lazy" />;
 }
 
+// Team member name with a trailing link icon. The icon flows with the text (no flexbox), so it never shrinks
+// when a long name wraps, sits on the last line's baseline, and is 1em square: LinkedIn and external-site
+// icons are the same size wherever they appear. A no-break space keeps it attached to the last word.
+function MemberLinkIcon({ kind }: { kind: "linkedin" | "web" }) {
+  const Icon = kind === "linkedin" ? Linkedin : ExternalLink;
+  return <Icon size="1em" strokeWidth={2.25} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-0.125em" }} />;
+}
+
 function MemberName({ m, lang, nw }: { m: Member; lang: "en" | "fr"; nw: string }) {
   const label = `${m.name} (${m.country[lang]})`;
-  if (!m.linkedin && m.web) {
-    return (
-      <a href={m.web.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-bold text-primary underline decoration-2 underline-offset-4" aria-label={`${label}, ${m.web.site} ${nw}`}>
-        {label}<ArrowUpRight size={15} aria-hidden="true" />
-      </a>
-    );
-  }
-  if (!m.linkedin) return <span className="font-bold text-primary">{label}</span>;
+  const link = m.linkedin ? { href: m.linkedin, kind: "linkedin" as const, site: "LinkedIn" } : m.web ? { href: m.web.url, kind: "web" as const, site: m.web.site } : null;
+  if (!link) return <span className="font-bold text-primary">{label}</span>;
   return (
-    <a href={m.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-bold text-primary underline decoration-2 underline-offset-4" aria-label={`${label}, LinkedIn ${nw}`}>
-      {label}<Linkedin size={15} aria-hidden="true" />
+    <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold text-primary" aria-label={`${label}, ${link.site} ${nw}`}>
+      <span className="underline decoration-2 underline-offset-4">{label}</span>{"\u00a0"}<MemberLinkIcon kind={link.kind} />
     </a>
   );
 }
@@ -243,7 +248,9 @@ function TierLadder({ tiers, levelWord, logoWord, sizeNames }: { tiers: Tier[]; 
 }
 
 function SponsorWall({ tiers, slotLabel, newTab, lang, compact = false }: { tiers: Tier[]; slotLabel: string; newTab: string; lang: Locale; compact?: boolean }) {
-  const min = { xl: "100%", lg: "100%", md: "200px", sm: "140px" };
+  const min = { xl: "100%", lg: "100%", md: "220px", sm: "180px" };
+  const cols = (size: Tier["size"]) => ({ gridTemplateColumns: size === "xl" || size === "lg" ? "1fr" : `repeat(auto-fill, minmax(min(100%, ${min[size]}), 1fr))` });
+  const cellH = (size: Tier["size"]) => ({ xl: "h-40", lg: "h-32", md: "h-24", sm: "h-16" }[compact && size === "xl" ? "lg" : size]);
   return (
     <div className="space-y-8">
       {tiers.map((t, n) => (
@@ -253,12 +260,12 @@ function SponsorWall({ tiers, slotLabel, newTab, lang, compact = false }: { tier
             {!compact && t.avail && <span className="shrink-0 text-sm text-muted-foreground">{t.avail}</span>}
           </div>
           {(CONFIRMED[t.id]?.length ?? 0) > 0 && (
-            <ul className="mt-5 flex flex-wrap items-center gap-x-12 gap-y-6" aria-label={t.name}>
-              {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={newTab} lang={lang} h={{ xl: "h-28", lg: "h-20", md: "h-16", sm: "h-12" }[t.size]} />)}
+            <ul className="mt-5 grid gap-4" style={cols(t.size)} aria-label={t.name}>
+              {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={newTab} lang={lang} cell={cellH(t.size)} h={{ xl: "h-28", lg: "h-20", md: "h-16", sm: "h-12" }[t.size]} />)}
             </ul>
           )}
           {t.slots > (CONFIRMED[t.id]?.length ?? 0) && (
-            <ul className={`${(CONFIRMED[t.id]?.length ?? 0) > 0 ? "mt-6" : "mt-4"} grid gap-3`} style={{ gridTemplateColumns: t.size === "xl" || t.size === "lg" ? "1fr" : `repeat(auto-fill, minmax(min(100%, ${min[t.size]}), 1fr))` }} aria-label={`${t.name}: ${slotLabel}`}>
+            <ul className={`mt-4 grid gap-4`} style={cols(t.size)} aria-label={`${t.name}: ${slotLabel}`}>
               {Array.from({ length: t.slots - (CONFIRMED[t.id]?.length ?? 0) }).map((_, k) => <LogoSlot key={k} size={compact && t.size === "xl" ? "lg" : t.size} label={slotLabel} />)}
             </ul>
           )}
@@ -912,7 +919,6 @@ export default function App() {
               <li key={item} className="flex items-start gap-2 text-base text-foreground"><Check size={18} className="mt-1 shrink-0 text-secondary" aria-hidden="true" />{item}</li>
             ))}
           </ul>
-          <p className="mt-5 border-t border-border pt-4 text-base leading-7 text-muted-foreground">{c.register.scheduleNote}</p>
         </div>
         <div className="mt-6 flex flex-col gap-2 border-l-4 border-secondary bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -1418,14 +1424,14 @@ export default function App() {
                         <p className="flex w-48 shrink-0 items-center gap-2"><LevelBadge n={n + 1} /><span><span className="block text-sm font-bold text-primary">{t.name}</span><span className="block text-xs text-muted-foreground">{t.level}</span></span></p>
                         <div className="min-w-0 flex-1 space-y-3">
                         {(CONFIRMED[t.id]?.length ?? 0) > 0 && (
-                          <ul className="flex flex-wrap items-center gap-x-10 gap-y-4" aria-label={t.name}>
-                            {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={c.meta.opensNew} lang={lang} h={{ xl: "h-14", lg: "h-12", md: "h-10", sm: "h-9" }[t.size]} />)}
+                          <ul className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${{ xl: "100%", lg: "70%", md: "170px", sm: "150px" }[t.size]}), 1fr))` }} aria-label={t.name}>
+                            {CONFIRMED[t.id].map((s) => <SponsorMark key={s.name} s={s} newTab={c.meta.opensNew} lang={lang} cell={{ xl: "h-20", lg: "h-16", md: "h-12", sm: "h-12" }[t.size]} h={{ xl: "h-14", lg: "h-12", md: "h-10", sm: "h-9" }[t.size]} />)}
                           </ul>
                         )}
                         {t.slots > (CONFIRMED[t.id]?.length ?? 0) && (
-                        <ul className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${{ xl: "100%", lg: "70%", md: "170px", sm: "110px" }[t.size]}), 1fr))` }} aria-label={`${t.name}: ${sp.slot}`}>
+                        <ul className="grid gap-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${{ xl: "100%", lg: "70%", md: "170px", sm: "150px" }[t.size]}), 1fr))` }} aria-label={`${t.name}: ${sp.slot}`}>
                           {Array.from({ length: t.slots - (CONFIRMED[t.id]?.length ?? 0) }).map((_, k) => (
-                            <li key={k} className={`flex items-center justify-center border border-dashed border-border bg-background ${{ xl: "h-20", lg: "h-16", md: "h-12", sm: "h-10" }[t.size]}`} style={{ borderRadius: "var(--radius)" }}>
+                            <li key={k} className={`flex items-center justify-center border border-dashed border-border bg-background ${{ xl: "h-20", lg: "h-16", md: "h-12", sm: "h-12" }[t.size]}`} style={{ borderRadius: "var(--radius)" }}>
                               <span className={`uppercase text-muted-foreground ${t.size === "xl" ? "text-sm" : "text-xs"}`} style={{ letterSpacing: "0.16em" }}>{sp.slot}</span>
                             </li>
                           ))}
