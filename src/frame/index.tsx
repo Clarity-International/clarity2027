@@ -29,6 +29,7 @@ import { EXTRA } from "./learnings";
 import { JULIE_IMG, TEAM, type Member } from "./portraits";
 import { VANCOUVER_IMG } from "./vancouverImage";
 import { SPONSORS, CONFIRMED } from "./sponsorsContent";
+import { StayMap } from "./stayMap";
 import { LOGO_C, LOGO_MOON, LOGO_LETTERS, LOGO_VARIANTS, logoSvg } from "./logo";
 import type { Tier, Sponsor } from "./sponsorsContent";
 import type { Content, Locale, PageId } from "./content";
@@ -195,9 +196,30 @@ function Portrait({ src, initials, alt, className, objectPosition = "50% 22%" }:
   return <img src={src} alt={alt} onError={() => setFailed(true)} className={`object-cover ${className}`} style={{ objectPosition }} loading="lazy" />;
 }
 
+// Legend for the "Where to stay" map (stayMap.tsx). Each swatch repeats the map's symbol: same colours,
+// same line styles (solid, dashed, dotted, hatched), so the meaning never depends on colour alone.
+function StayLegend({ L }: { L: Record<"venue" | "walk15" | "walk30" | "skytrain" | "seabus" | "avoid", string> }) {
+  const sw = (child: ReactNode) => <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true" className="shrink-0" style={{ display: "block" }}>{child}</svg>;
+  const items: [string, ReactNode][] = [
+    [L.venue, sw(<><circle cx="17" cy="11" r="8" style={{ fill: "var(--secondary)" }} stroke="#FFFFFF" strokeWidth="2.5" /><circle cx="17" cy="11" r="3" fill="#FFFFFF" /></>)],
+    [L.walk15, sw(<rect x="2" y="3" width="30" height="16" rx="3" style={{ fill: "var(--primary)", fillOpacity: 0.08, stroke: "var(--primary)" }} strokeWidth="2.5" />)],
+    [L.walk30, sw(<rect x="2" y="3" width="30" height="16" rx="3" style={{ fill: "var(--primary)", fillOpacity: 0.045, stroke: "var(--primary)" }} strokeWidth="2.5" strokeDasharray="6 4" />)],
+    [L.skytrain, sw(<path d="M2 11 H32" style={{ stroke: "var(--secondary)" }} strokeWidth="4.5" strokeLinecap="round" />)],
+    [L.seabus, sw(<path d="M3 11 H31" style={{ stroke: "var(--secondary)" }} strokeWidth="4.5" strokeDasharray="0.5 7" strokeLinecap="round" />)],
+    [L.avoid, sw(<><defs><pattern id="c27-hatch-legend" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#E1E4E7" /><path d="M0 0 V7" stroke="#8C969E" strokeWidth="2.5" /></pattern></defs><rect x="2" y="3" width="30" height="16" fill="url(#c27-hatch-legend)" stroke="#4B5560" strokeWidth="1.5" /></>)],
+  ];
+  return (
+    <ul className="mt-4 space-y-3">
+      {items.map(([label, icon]) => <li key={label} className="flex items-center gap-3 text-base leading-6 text-foreground">{icon}<span>{label}</span></li>)}
+    </ul>
+  );
+}
+
 // Team member name with a trailing link icon. The icon flows with the text (no flexbox), so it never shrinks
 // when a long name wraps, sits on the last line's baseline, and is 1em square: LinkedIn and external-site
 // icons are the same size wherever they appear. A no-break space keeps it attached to the last word.
+// The link itself has textDecoration none (inline style, to beat the global ".c27 li a / p a" underline rule);
+// only the inner name span is underlined, so the name gets exactly one underline and the icon none.
 function MemberLinkIcon({ kind }: { kind: "linkedin" | "web" }) {
   const Icon = kind === "linkedin" ? Linkedin : ExternalLink;
   return <Icon size="1em" strokeWidth={2.25} aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-0.125em" }} />;
@@ -208,7 +230,7 @@ function MemberName({ m, lang, nw }: { m: Member; lang: "en" | "fr"; nw: string 
   const link = m.linkedin ? { href: m.linkedin, kind: "linkedin" as const, site: "LinkedIn" } : m.web ? { href: m.web.url, kind: "web" as const, site: m.web.site } : null;
   if (!link) return <span className="font-bold text-primary">{label}</span>;
   return (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold text-primary" aria-label={`${label}, ${link.site} ${nw}`}>
+    <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold text-primary" style={{ textDecoration: "none" }} aria-label={`${label}, ${link.site} ${nw}`}>
       <span className="underline decoration-2 underline-offset-4">{label}</span>{"\u00a0"}<MemberLinkIcon kind={link.kind} />
     </a>
   );
@@ -1046,6 +1068,43 @@ export default function App() {
             <p className="mt-4 text-lg leading-8 text-muted-foreground">{lang === "fr" ? "Au cœur du centre-ville, à quelques pas de Waterfront Station (SkyTrain, SeaBus et West Coast Express), du port et de Gastown." : "In the heart of downtown, steps from Waterfront Station (SkyTrain, SeaBus and West Coast Express), the harbor and Gastown."}</p>
             <p className="mt-4 font-bold text-primary">515 West Hastings Street, Vancouver, BC</p>
           </div>
+        </div>
+      </Section>
+
+      <Section>
+        <p className="text-xs font-bold uppercase text-secondary" style={{ letterSpacing: "0.24em" }}>{c.travel.stay.kicker}</p>
+        <H2>{c.travel.stay.title}</H2>
+        <p className="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{c.travel.stay.intro}</p>
+        <ol className="mt-8 grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))" }}>
+          {c.travel.stay.tiers.map(([time, areas, note], k) => (
+            <li key={time} className="flex flex-col border border-border bg-card p-6" style={{ borderRadius: "var(--radius)" }}>
+              <p className="flex items-center gap-3"><LevelBadge n={k + 1} /><span className="text-sm font-bold uppercase text-secondary" style={{ letterSpacing: "0.12em" }}>{time}</span></p>
+              <h3 className="mt-4 text-xl font-bold leading-snug text-primary">{areas}</h3>
+              <p className="mt-3 text-base leading-7 text-muted-foreground">{note}</p>
+            </li>
+          ))}
+        </ol>
+        {/* Map and legend. On narrow screens the map keeps a 600px minimum width (labels stay readable) and scrolls
+            sideways inside a keyboard-focusable region; the legend wraps below it. */}
+        <figure className="mt-6 flex flex-wrap border border-border bg-card" style={{ borderRadius: "var(--radius)" }}>
+          <div className="min-w-0" style={{ flex: "3 1 560px" }}>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={c.travel.stay.mapLabels.title}>
+              <div style={{ minWidth: 600 }}><StayMap L={c.travel.stay.mapLabels} /></div>
+            </div>
+            <p className="px-4 pt-2 text-sm text-muted-foreground sm:hidden" aria-hidden="true">{c.travel.stay.mapScroll} →</p>
+          </div>
+          <div className="border-t border-border p-6 md:border-l md:border-t-0" style={{ flex: "1 1 240px" }}>
+            <h3 className="text-lg font-bold text-primary">{c.travel.stay.legendTitle}</h3>
+            <StayLegend L={c.travel.stay.legend} />
+            <figcaption className="mt-5 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">{c.travel.stay.mapCaption}</figcaption>
+          </div>
+        </figure>
+        <div className="mt-6 border-l-4 border-secondary bg-card p-6">
+          <h3 className="text-xl font-bold text-primary">{c.travel.stay.tipsTitle}</h3>
+          <ul className="mt-4 space-y-3">
+            {c.travel.stay.tips.map((x) => <li key={x} className="flex gap-3 text-base leading-7 text-foreground"><span className="mt-3 h-1.5 w-4 shrink-0 bg-secondary" aria-hidden="true" />{x}</li>)}
+          </ul>
+          <Ext href={LINKS.venueMap} label={nw} className="mt-5 inline-flex items-center gap-2 font-bold text-primary underline decoration-2 underline-offset-4 hover:text-secondary">{c.travel.stay.map} <ArrowUpRight size={16} aria-hidden="true" /></Ext>
         </div>
       </Section>
 
