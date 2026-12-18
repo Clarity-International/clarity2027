@@ -836,7 +836,7 @@ export default function App() {
           <div>
             <p className="text-sm font-bold uppercase tracking-widest text-accent">{c.cfp.deadline}</p>
             <p className="mt-2 font-serif text-5xl">{c.cfp.deadlineValue}</p>
-            {daysLeft > 0 && <p className="mt-2 text-base">{daysLeft} {c.home.countdownLabel}</p>}
+            {daysLeft > 0 ? <p className="mt-2 text-base">{daysLeft} {c.home.countdownLabel}</p> : <p className="mt-3 max-w-xl text-base leading-7">{c.cfp.closedNote}</p>}
           </div>
           <BtnPrimary href={LINKS.cfp} label={nw}>{c.cfp.submit} <ArrowUpRight size={18} aria-hidden="true" /></BtnPrimary>
         </div>
@@ -956,28 +956,20 @@ export default function App() {
         <p className="mt-3 max-w-2xl text-lg leading-8 text-muted-foreground">{c.register.ratesLead}</p>
         <div className="mt-8 grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
           <div className="relative border-2 border-secondary bg-background p-6" style={{ borderRadius: "var(--radius)" }}>
-            <h3 className="font-serif text-2xl font-semibold text-primary">{c.register.ratesEarly}</h3>
-            <p className="text-base text-muted-foreground">{c.register.ratesEarlyWhen} · {c.register.ratesSave}</p>
-            <dl className="mt-5 space-y-3">
-              {[c.register.ratesMember, c.register.ratesNonMember].map((who, k) => (
-                <div key={who} className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-                  <dt className="text-base font-bold text-primary">{who}</dt>
-                  <dd className="font-serif text-2xl text-primary whitespace-nowrap">{c.register.ratesEarlyPrices[k]}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="border border-border bg-background p-6" style={{ borderRadius: "var(--radius)" }}>
             <h3 className="font-serif text-2xl font-semibold text-primary">{c.register.ratesRegular}</h3>
             <p className="text-base text-muted-foreground">{c.register.ratesRegularWhen}</p>
             <dl className="mt-5 space-y-3">
               {[c.register.ratesMember, c.register.ratesNonMember].map((who, k) => (
                 <div key={who} className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-                  <dt className="text-base font-bold text-muted-foreground">{who}</dt>
-                  <dd className="font-serif text-2xl text-foreground whitespace-nowrap">{c.register.ratesRegularPrices[k]}</dd>
+                  <dt className="text-base font-bold text-primary">{who}</dt>
+                  <dd className="font-serif text-2xl text-primary whitespace-nowrap">{c.register.ratesRegularPrices[k]}</dd>
                 </div>
               ))}
             </dl>
+          </div>
+          <div className="border border-border bg-background p-6" style={{ borderRadius: "var(--radius)" }}>
+            <h3 className="font-serif text-2xl font-semibold text-primary">{c.register.codesTitle}</h3>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">{c.register.codesBody} <a className="font-bold text-primary underline" href={`mailto:${lang === "fr" ? LINKS.bonjour : LINKS.hello}`}>{lang === "fr" ? LINKS.bonjour : LINKS.hello}</a>.</p>
           </div>
         </div>
       </Section>

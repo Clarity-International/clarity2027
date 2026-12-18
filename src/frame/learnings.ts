@@ -56,9 +56,9 @@ What I would bring back:
 - examples from peers in 30+ countries
 - contacts with experts we could call on later
 
-The early bird rate ends 15 December 2026. Rates are listed at https://clarity.wildapricot.org/event-6854605
+Rates are listed at https://clarity.wildapricot.org/event-6854605
 
-Estimated costs: registration USD$ 325 early bird or USD$ 449 regular for members (USD$ 375 / USD$ 499 for non-members), gala reception ticket USD$ 75 (coffee breaks, pastries, light lunches, and afternoon snacks on Thursday and Friday are included in registration), travel [amount], accommodation [amount].
+Estimated costs: registration USD$ 449 for Clarity members or USD$ 499 for non-members (less with a discount code for members of PLAIN, the Center for Plain Language, or Editors Canada), gala reception ticket USD$ 75 (coffee breaks, pastries, light lunches, and afternoon snacks on Thursday and Friday are included in registration), travel [amount], accommodation [amount].
 
 I am happy to share a short summary with the team when I return.
 
@@ -106,9 +106,9 @@ Ce que je rapporterais :
 - des exemples de pairs de 30+ pays
 - des contacts avec des experts que nous pourrions consulter
 
-Le tarif hâtif prend fin le 15 décembre 2026. Les tarifs sont indiqués à https://clarity.wildapricot.org/event-6854605
+Les tarifs sont indiqués à https://clarity.wildapricot.org/event-6854605
 
-Coûts estimés : inscription 325 $ USD au tarif hâtif ou 449 $ USD au tarif régulier pour les membres (375 $ USD / 499 $ USD pour les non-membres), billet pour le cocktail gala 75 $ USD (pauses café, viennoiseries, dîners légers et collations du jeudi et du vendredi inclus dans l’inscription), transport [montant], hébergement [montant].
+Coûts estimés : inscription 449 $ USD pour les membres de Clarity ou 499 $ USD pour les non-membres (moins avec un code de réduction pour les membres de PLAIN, du Center for Plain Language ou de Réviseurs Canada), billet pour le cocktail gala 75 $ USD (pauses café, viennoiseries, dîners légers et collations du jeudi et du vendredi inclus dans l’inscription), transport [montant], hébergement [montant].
 
 Je pourrai présenter un court résumé à l’équipe à mon retour.
 
